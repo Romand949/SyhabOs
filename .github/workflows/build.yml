@@ -16,7 +16,11 @@ jobs:
       - name: Cari folder proyek Gradle
         run: |
           F=$(find . -name settings.gradle.kts -not -path '*/node_modules/*' | head -1)
-          if [ -z "$F" ]; then echo "settings.gradle.kts tidak ditemukan"; exit 1; fi
+          if [ -z "$F" ]; then
+            echo "settings.gradle.kts tidak ditemukan. Isi repo saat ini:"
+            find . -maxdepth 3 -not -path './.git/*' | head -50
+            exit 1
+          fi
           echo "PROJ=$(dirname "$F")" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4

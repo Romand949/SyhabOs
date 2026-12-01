@@ -13,15 +13,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Cari folder proyek Gradle
+      - name: Siapkan proyek (dari file zip atau folder biasa)
         run: |
-          F=$(find . -name settings.gradle.kts -not -path '*/node_modules/*' | head -1)
+          find_proj() {
+            find "$1" -name settings.gradle.kts -not -path '*/__MACOSX/*' -not -path '*/node_modules/*' | head -1
+          }
+          F=$(find_proj .)
           if [ -z "$F" ]; then
-            echo "settings.gradle.kts tidak ditemukan. Isi repo saat ini:"
-            find . -maxdepth 3 -not -path './.git/*' | head -50
-            exit 1
+            Z=$(find . -maxdepth 2 -iname '*.zip' -not -path './.git/*' | head -1)
+            if [ -z "$Z" ]; then
+              echo "Tidak ada proyek dan tidak ada file .zip di repo. Isi repo saat ini:"
+              find . -maxdepth 3 -not -path './.git/*' | head -50
+              exit 1
+            fi
+            echo "Membongkar $Z"
+            mkdir -p _proj
+            unzip -q -o "$Z" -d _proj
+            F=$(find_proj _proj)
+            if [ -z "$F" ]; then
+              echo "settings.gradle.kts tidak ada di dalam $Z. Isi zip:"
+              unzip -l "$Z" | head -40
+              exit 1
+            fi
           fi
           echo "PROJ=$(dirname "$F")" >> "$GITHUB_ENV"
+          echo "Proyek ada di: $(dirname "$F")"
 
       - uses: actions/setup-java@v4
         with:

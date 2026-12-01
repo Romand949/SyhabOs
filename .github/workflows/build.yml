@@ -32,7 +32,7 @@ jobs:
         working-directory: ${{ env.PROJ }}
         run: |
           curl -fL --retry 3 -o /tmp/galeri.png https://files.catbox.moe/6oxp1g.png
-          for n in galeri gallery album com.vivo.gallery; do
+          for n in galeri gallery album com.vivo.gallery com.sec.android.gallery3d com.miui.gallery com.coloros.gallery3d com.oneplus.gallery com.huawei.photos com.transsion.gallery; do
             cp /tmp/galeri.png app/src/main/assets/icons/$n.png
           done
 
